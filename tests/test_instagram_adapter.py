@@ -242,13 +242,24 @@ def test_token_bucket_caps_burst() -> None:
 
 
 def test_token_bucket_refills_over_time() -> None:
-    bucket = TokenBucket(capacity=2, refill_per_second=1000.0)
+    """Drives the clock directly rather than sleeping.
+
+    An earlier version slept 10ms against a 1000/s refill. On Windows
+    time.monotonic() has ~15.6ms resolution, so the elapsed time could read as
+    zero and no token was minted. It passed by luck rather than by logic.
+    """
+    bucket = TokenBucket(capacity=2, refill_per_second=10.0)
     assert bucket.try_take() and bucket.try_take()
     assert not bucket.try_take()
-    import time
 
-    time.sleep(0.01)
+    bucket._last -= 1.0  # one second of credit at 10/s
     assert bucket.try_take()
+
+
+def test_token_bucket_never_exceeds_capacity() -> None:
+    bucket = TokenBucket(capacity=3, refill_per_second=10.0)
+    bucket._last -= 3600.0  # an hour of credit
+    assert sum(bucket.try_take() for _ in range(10)) == 3
 
 
 # --- dual endpoint modes -------------------------------------------------

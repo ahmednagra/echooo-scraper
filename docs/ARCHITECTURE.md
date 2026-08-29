@@ -42,7 +42,7 @@ then enforced **once**, in shared code, and 45 platform authors cannot each get 
 wrong in their own way.
 
 The practical payoff is that `resolve`, `build_request`, `classify` and `parse` are
-pure functions. All 51 tests run with no network, no proxies and no fixtures beyond
+pure functions. All 73 tests run with no network, no proxies and no fixtures beyond
 recorded bytes.
 
 ## Layers
@@ -52,6 +52,8 @@ Work flows down. Nothing reaches back up.
 ```
   Driver        an API request, the scheduler, a backfill worker, a replay
      |
+  Admission     may this platform be captured at all? Refuses before          [BUILT]
+     |          anything is claimed, leased or spent
   Resolve       identifier (handle | id | url) -> canonical AccountRef
      |
   Queue         atomic claim, lease with expiry, priority lanes      [DESIGNED]
@@ -98,6 +100,7 @@ promoted by accident.
 | `app/Domain/` | No — `Platform` enum only |
 | `app/Fetch/` | No |
 | `app/Egress/` | No — reads per-platform config by key |
+| `app/Admission/` | No — resolves state by slug |
 | `app/Core/RawStore/` | No — keys are opaque strings |
 | `app/Platforms/<Name>/` | **Yes. Only here.** |
 | `config/platforms.py` | Names them, but holds no logic |
@@ -115,6 +118,7 @@ promoted by accident.
 |---|---|---|
 | `app/Domain/entities.py` | `AccountRef`, `FetchRequest`, `FetchResult`, `AccountSnapshot` — the universal shapes | `BUILT` |
 | `app/Domain/enums.py` | `Platform`, `FetchOutcome`, and the retry / eject sets | `BUILT` |
+| `app/Admission/PlatformPolicy.py` | The admission gate — per-platform enable/disable | `BUILT` |
 | `app/Platforms/base.py` | The adapter contract | `BUILT` |
 | `app/Platforms/registry.py` | Lazy adapter lookup, plus URL-pattern dispatch | `BUILT` |
 | `app/Platforms/Instagram/` | The reference adapter | `RUNNING` |

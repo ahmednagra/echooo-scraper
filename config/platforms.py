@@ -22,6 +22,7 @@ drop-in and nodriver the escalation — plain Playwright is never the right answ
 
 PLATFORM_CONFIG: dict[str, dict[str, object]] = {
     "instagram": {
+        "state": "enabled",
         "requests_per_ip_per_hour": 60,
         "burst": 5,
         "impersonate": "chrome",
@@ -31,6 +32,7 @@ PLATFORM_CONFIG: dict[str, dict[str, object]] = {
         "parser_version": "v1",
     },
     "tiktok": {
+        "state": "disabled",  # no adapter built yet
         "requests_per_ip_per_hour": 240,
         "burst": 10,
         "impersonate": "chrome",
@@ -43,6 +45,7 @@ PLATFORM_CONFIG: dict[str, dict[str, object]] = {
         "parser_version": "v1",
     },
     "youtube": {
+        "state": "disabled",  # no adapter built yet
         # Official Data API — quota-bound, not IP-bound. No proxy, no session pool.
         "requests_per_ip_per_hour": 10_000,
         "burst": 100,

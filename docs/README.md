@@ -39,6 +39,7 @@ cannot calibrate how much to trust the rest.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | You want the shape of the system — layers, ports, what talks to what |
 | [ADDING_A_PLATFORM.md](ADDING_A_PLATFORM.md) | You are onboarding platform #2 and after. Start here for day-to-day work |
 | [OUTCOMES.md](OUTCOMES.md) | You need to know what happens when a capture fails |
+| [PLATFORM_CONTROL.md](PLATFORM_CONTROL.md) | You need to stop a platform right now, without a deploy |
 | [EGRESS_AND_SESSIONS.md](EGRESS_AND_SESSIONS.md) | You are working on rate limits, IPs, blocking, or throughput |
 | [STORAGE_AND_REPLAY.md](STORAGE_AND_REPLAY.md) | You are changing a parser, or recovering from a parser defect |
 | [MEASUREMENTS.md](MEASUREMENTS.md) | You are about to quote a number in a plan or a contract |
@@ -51,13 +52,14 @@ Honest summary. The detail is in each document.
 
 | Piece | Status | Evidence |
 |---|---|---|
-| Instagram adapter — resolve, request, classify, parse | `RUNNING` | Live fetch verified; 51 tests |
+| Instagram adapter — resolve, request, classify, parse | `RUNNING` | Live fetch verified; 73 tests |
 | Session pool — identities, health, recovery, persistence | `BUILT` | Tests cover retirement, recovery, round-robin, restart |
 | Egress pool + token-bucket budgets | `BUILT` | Direct provider only; residential and modem farm are `DESIGNED` |
 | Raw store — write before parse | `BUILT` | Local filesystem provider; GCS is `DESIGNED` |
 | Versioned parsers + dual endpoint modes | `BUILT` | `ProfileParserV1`, `IdentityParserV1` |
 | Asyncio fetch runtime | `RUNNING` | Verified live against Instagram |
 | Crawlee fetch runtime | `DESIGNED` | Code written, **never executed** — dependency not installed |
+| Admission gate — per-platform enable/disable | `BUILT` | Env kill switch + config defaults; runtime store is `DESIGNED` |
 | Destination routing (done / retry / quarantine / …) | `DESIGNED` | Outcomes exist; the routing table does not |
 | Postgres models and migrations | `DESIGNED` | Directories stubbed, no code |
 | Scheduler and tiered TTL | `DESIGNED` | The largest unbuilt lever on total cost |

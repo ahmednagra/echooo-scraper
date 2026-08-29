@@ -16,9 +16,10 @@ from collections.abc import Sequence
 
 from curl_cffi.requests import AsyncSession
 
+from app.Admission.PlatformPolicy import CAPTURE, AdmissionDecision, get_policy
 from app.Core.Logger import logger
-from app.Domain.entities import FetchResult
-from app.Domain.enums import RETRYABLE_OUTCOMES, FetchOutcome
+from app.Domain.entities import AccountRef, FetchRequest, FetchResult
+from app.Domain.enums import RETRYABLE_OUTCOMES, FetchOutcome, Platform
 from app.Egress.EgressPool import EgressPool
 from app.Egress.SessionPool import SessionPool
 from app.Fetch.base_client import FetchClient, persist_and_classify
@@ -44,6 +45,12 @@ class AsyncioFetchClient(FetchClient):
         return self._session
 
     async def fetch_many(self, platform: str, identifiers: Sequence[str]) -> list[FetchResult]:
+        # Admission first, before a single address is leased or identity acquired.
+        # Checking any later would mean the check itself costs money.
+        decision = get_policy().admit(platform, CAPTURE)
+        if not decision.admitted:
+            return [self._refused(platform, ident, decision) for ident in identifiers]
+
         adapter = get_adapter(platform)
         results = await asyncio.gather(
             *(self._fetch_one(adapter, platform, ident) for ident in identifiers),
@@ -117,6 +124,23 @@ class AsyncioFetchClient(FetchClient):
         self._sessions.release(session, result.outcome)
         await self._egress.release(platform, lease, result.outcome, result.bytes_in)
         return result
+
+    def _refused(self, platform: str, identifier: str, decision: AdmissionDecision) -> FetchResult:
+        """A refusal that spends nothing and blames nothing.
+
+        No session, no address, no bytes - so egress_id stays None and the pools
+        never see it. A paused platform must not drag down the success rate that
+        sizes the address fleet.
+        """
+        return FetchResult(
+            request=FetchRequest(
+                ref=AccountRef(platform=Platform(platform), handle=identifier),
+                url="",
+                headers={},
+            ),
+            outcome=FetchOutcome.REFUSED,
+            egress_id=None,
+        )
 
     def stats(self) -> dict[str, object]:
         return {

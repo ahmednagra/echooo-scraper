@@ -21,6 +21,7 @@ Full documentation is in [`docs/`](docs/README.md).
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | You want the shape — layers, boundaries, the two rules |
 | [ADDING_A_PLATFORM](docs/ADDING_A_PLATFORM.md) | Onboarding platform #2 and after. Start here |
 | [OUTCOMES](docs/OUTCOMES.md) | You need to know what happens when a capture fails |
+| [PLATFORM_CONTROL](docs/PLATFORM_CONTROL.md) | Stopping a platform right now, without a deploy |
 | [EGRESS_AND_SESSIONS](docs/EGRESS_AND_SESSIONS.md) | Rate limits, addresses, blocking, throughput |
 | [STORAGE_AND_REPLAY](docs/STORAGE_AND_REPLAY.md) | Changing a parser, or recovering from a defect |
 | [MEASUREMENTS](docs/MEASUREMENTS.md) | **Before quoting any number in a plan or contract** |
@@ -47,8 +48,9 @@ app/
   Platforms/       base.py, registry.py, Instagram/  — one folder per platform
   Fetch/           Asyncio + Crawlee runtimes behind one interface
   Egress/          EgressPool (IPs), SessionPool (identities), TokenBucket
+  Admission/       PlatformPolicy — per-platform enable/disable gate
   Http/Controllers Models/ Schemas/ Services/
-scripts/           benchmark_runtimes.py
+scripts/           benchmark_runtimes.py, platforms.py
 tests/             pure-path tests, no network
 ```
 
@@ -125,7 +127,7 @@ Benchmark both before committing.
 
 Prototype. Working: identity resolution, dual-mode requests, outcome
 classification, versioned parsing, session pool with recovery, egress budgets,
-raw store, both runtimes. 51 tests, no network required.
+raw store, admission gate, both runtimes. 73 tests, no network required.
 
 Not built yet: Postgres models and migrations, the scheduler (tiered TTL — the
 largest lever on total request volume), queue consumers, the residential and
