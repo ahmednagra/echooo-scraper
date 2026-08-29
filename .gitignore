@@ -1,0 +1,30 @@
+# Environments
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Captured platform responses — real profile data, never committed
+.rawstore/
+*.rawstore/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
