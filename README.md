@@ -12,6 +12,25 @@ make test
 PYTHONPATH=. python scripts/benchmark_runtimes.py --handles nasa,natgeo --runtime asyncio
 ```
 
+## Documentation
+
+Full documentation is in [`docs/`](docs/README.md).
+
+| Document | Read it when |
+|---|---|
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | You want the shape — layers, boundaries, the two rules |
+| [ADDING_A_PLATFORM](docs/ADDING_A_PLATFORM.md) | Onboarding platform #2 and after. Start here |
+| [OUTCOMES](docs/OUTCOMES.md) | You need to know what happens when a capture fails |
+| [EGRESS_AND_SESSIONS](docs/EGRESS_AND_SESSIONS.md) | Rate limits, addresses, blocking, throughput |
+| [STORAGE_AND_REPLAY](docs/STORAGE_AND_REPLAY.md) | Changing a parser, or recovering from a defect |
+| [MEASUREMENTS](docs/MEASUREMENTS.md) | **Before quoting any number in a plan or contract** |
+| [CAPACITY](docs/CAPACITY.md) | Sizing infrastructure, or "can we do a million a day" |
+| [decisions/](docs/decisions/) | Why something is the way it is, before you change it |
+
+Those documents label every number `MEASURED` / `DERIVED` / `ESTIMATE` / `UNVERIFIED`
+and every component `RUNNING` / `BUILT` / `DESIGNED` / `RESEARCHED`. Keep the
+convention — it is what makes the rest of the claims checkable.
+
 ## Layout
 
 Follows `echooo-backend` conventions: repo-relative path comment on line 1 of
