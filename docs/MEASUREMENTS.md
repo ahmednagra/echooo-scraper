@@ -92,13 +92,36 @@ against Instagram, and it is the number that argues for the address pool.
 
 | Command | Result |
 |---|---|
-| `pytest tests/ -q` | **51 passed** in 1.16 s, no network |
+| `pytest tests/ -q` | **73 passed** in 0.86 s, no network |
 | `ruff format --check` | 44 files already formatted |
 | `ruff check` | All checks passed |
 | `python -m compileall app config scripts` | Clean |
 
 `mypy` is configured in `pyproject.toml` and has **not** been run. Do not claim type
 coverage.
+
+### How to count the tests, so the numbers stop disagreeing
+
+Three different numbers are all correct, and quoting the wrong one starts an argument:
+
+| Number | What it counts |
+|---:|---|
+| **48** | `def test_` functions across 2 files |
+| **73** | tests *collected and run* — 4 `@pytest.mark.parametrize` decorators expand those 48 |
+| 51 | **stale.** The count before the admission gate landed |
+
+**Quote 73.** It is what CI runs and what a failure count is measured against.
+
+> **Correction — 31 August 2026.** This table said `51 passed` while `README.md` said 73
+> and a `def test_` count gave 48. Three numbers, no way to reconcile them from the
+> documents. Found by Abdullah reading the repo, not by us.
+>
+> The cause: the admission-gate change updated the counts in `README.md`,
+> `docs/README.md` and `ARCHITECTURE.md` and missed this file. **The document whose
+> entire job is provenance was the one carrying the stale figure.** Worth recording
+> rather than quietly overwriting, because the failure mode is the interesting part:
+> a number repeated in four places will go stale in at least one of them, and the fix
+> is to derive it in CI rather than to write it more carefully.
 
 ---
 

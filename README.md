@@ -41,7 +41,6 @@ every file, PascalCase layer directories under `app/`, top-level versioned
 
 ```
 config/            settings.py, platforms.py  (per-platform rate + engine tunables)
-routes/api/v1/     thin routers, delegate to Controllers
 app/
   Core/            Logger, RawStore/ (immutable raw responses)
   Domain/          entities.py, enums.py     — the universal shape
@@ -49,9 +48,19 @@ app/
   Fetch/           Asyncio + Crawlee runtimes behind one interface
   Egress/          EgressPool (IPs), SessionPool (identities), TokenBucket
   Admission/       PlatformPolicy — per-platform enable/disable gate
-  Http/Controllers Models/ Schemas/ Services/
 scripts/           benchmark_runtimes.py, platforms.py
 tests/             pure-path tests, no network
+```
+
+**Not on disk yet.** Named here because the convention reserves them, not because
+they exist — do not go looking:
+
+```
+routes/api/v1/          thin routers, delegate to Controllers
+app/Http/Controllers/   \
+app/Models/              |  present as empty packages
+app/Schemas/             |  (__init__.py only)
+app/Services/           /
 ```
 
 ## Design lineage
@@ -127,7 +136,8 @@ Benchmark both before committing.
 
 Prototype. Working: identity resolution, dual-mode requests, outcome
 classification, versioned parsing, session pool with recovery, egress budgets,
-raw store, admission gate, both runtimes. 73 tests, no network required.
+raw store, admission gate, both runtimes. 73 tests (48 functions, parametrised), no
+network required. No CI yet — there is no .github/ directory.
 
 Not built yet: Postgres models and migrations, the scheduler (tiered TTL — the
 largest lever on total request volume), queue consumers, the residential and
