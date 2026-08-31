@@ -52,7 +52,7 @@ Honest summary. The detail is in each document.
 
 | Piece | Status | Evidence |
 |---|---|---|
-| Instagram adapter — resolve, request, classify, parse | `RUNNING` | Live fetch verified; 73 tests |
+| Instagram adapter — resolve, request, classify, parse | `RUNNING` | Live fetch verified; 106 tests |
 | Session pool — identities, health, recovery, persistence | `BUILT` | Tests cover retirement, recovery, round-robin, restart |
 | Egress pool + token-bucket budgets | `BUILT` | Direct provider only; residential and modem farm are `DESIGNED` |
 | Raw store — write before parse | `BUILT` | Local filesystem provider; GCS is `DESIGNED` |
@@ -60,12 +60,17 @@ Honest summary. The detail is in each document.
 | Asyncio fetch runtime | `RUNNING` | Verified live against Instagram |
 | Crawlee fetch runtime | `DESIGNED` | Code written, **never executed** — dependency not installed |
 | Admission gate — per-platform enable/disable | `BUILT` | Env kill switch + config defaults; runtime store is `DESIGNED` |
+| `app/Ports/` — the kernel boundary | `BUILT` | 6 Protocols of 22 designed; real classes verified against them by test |
+| Outcome → destination routing | `BUILT` | Full table with reason codes; every outcome provably routed |
+| Field qualifiers — state / precision / provenance / comparability | `BUILT` | Type exists and is tested; **not yet threaded through `AccountSnapshot`** |
+| Platform scaffold + generator | `BUILT` | `_Template/` plus `scripts/new_platform.py`; TikTok and YouTube generated |
+| CI | `BUILT` | Lint and tests blocking, types reporting, test-count drift check, `ECHOOO_OFFLINE=1` |
 | Destination routing (done / retry / quarantine / …) | `DESIGNED` | Outcomes exist; the routing table does not |
 | Postgres models and migrations | `DESIGNED` | Directories stubbed, no code |
 | Scheduler and tiered TTL | `DESIGNED` | The largest unbuilt lever on total cost |
 | Queue consumers | `DESIGNED` | — |
 | API layer | `DESIGNED` | `routes/` is empty |
-| Platforms other than Instagram | `RESEARCHED` | None built |
+| Platforms other than Instagram | `DESIGNED` | TikTok and YouTube scaffolded with research notes; neither registered, both `disabled` |
 
 ## Relationship to the `src/echooo` system
 

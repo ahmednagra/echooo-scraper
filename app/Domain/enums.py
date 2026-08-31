@@ -3,6 +3,10 @@ from enum import StrEnum
 
 
 class Platform(StrEnum):
+    #: Not a real platform. The scaffold under app/Platforms/_Template/ needs a
+    #: member to typecheck against; it is never registered and never capturable.
+    TEMPLATE = "template"
+
     INSTAGRAM = "instagram"
     TIKTOK = "tiktok"
     YOUTUBE = "youtube"

@@ -136,7 +136,7 @@ Benchmark both before committing.
 
 Prototype. Working: identity resolution, dual-mode requests, outcome
 classification, versioned parsing, session pool with recovery, egress budgets,
-raw store, admission gate, both runtimes. 73 tests (48 functions, parametrised), no
+raw store, admission gate, both runtimes. 106 tests (73 functions, parametrised), no
 network required. No CI yet — there is no .github/ directory.
 
 Not built yet: Postgres models and migrations, the scheduler (tiered TTL — the

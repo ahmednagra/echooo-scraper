@@ -1,0 +1,65 @@
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main, "features/**", "fixes/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      # Every transport honours this. The suite is offline because nothing calls
+      # out, but setting it means the suite *cannot* call out — which is what
+      # turns "the tests passed" into "the tests could not have cheated".
+      ECHOOO_OFFLINE: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Format
+        run: ruff format --check app config scripts tests
+
+      - name: Lint
+        run: ruff check app config scripts tests
+
+      - name: Tests
+        run: pytest tests/ -q
+
+      # Derived, not written down. A count repeated across four documents goes
+      # stale in at least one of them - which is exactly what happened on
+      # 30 Aug 2026 and was caught by a human reading the repo, not by CI.
+      - name: Documented test count matches reality
+        run: |
+          ACTUAL=$(pytest tests/ --collect-only -q 2>/dev/null | tail -1 | grep -oE '^[0-9]+')
+          echo "pytest collects $ACTUAL tests"
+          FAIL=0
+          for f in README.md docs/README.md docs/ARCHITECTURE.md docs/MEASUREMENTS.md; do
+            # Skip blockquote lines and anything marked stale. Corrections quote
+            # old counts on purpose, and a check that cannot tell a live claim
+            # from a recorded mistake would punish keeping the record.
+            while read -r n; do
+              if [ "$n" != "$ACTUAL" ]; then
+                echo "::error file=$f::claims $n tests, pytest collects $ACTUAL"
+                FAIL=1
+              fi
+            done < <(grep -vE '^\s*>|stale|said|was ' "$f" | grep -oE '\b[0-9]{2,4} (tests|passed)\b' | grep -oE '^[0-9]+' || true)
+          done
+          exit $FAIL
+
+      - name: Types
+        continue-on-error: true # reporting only until the backlog is cleared
+        run: mypy app config

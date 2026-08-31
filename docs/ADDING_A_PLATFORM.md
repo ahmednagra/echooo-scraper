@@ -12,6 +12,20 @@ than logic. Getting to literally zero would need either a directory scan at star
 45 to find one). Both are worse architectures bought to make a sentence sound better.
 **Two config lines is the honest number, and it is the stronger one.**
 
+## Scaffold it in one command
+
+```bash
+PYTHONPATH=. python scripts/new_platform.py twitch --root https://www.twitch.tv
+```
+
+Copies `app/Platforms/_Template/`, renames every file and symbol, rewrites the
+URL pattern, and prints the three lines you still add by hand (enum member,
+registry row, config block). `--dry-run` shows what it would write.
+
+Worked examples live in `app/Platforms/Tiktok/` and `app/Platforms/Youtube/`,
+each with a `NOTES.md` carrying the platform-specific research. **Read the notes
+before the code** — YouTube's says not to scrape it at all.
+
 ## Before writing code: find the JSON
 
 The single highest-leverage decision, made before any code exists.

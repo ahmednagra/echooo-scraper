@@ -42,7 +42,7 @@ then enforced **once**, in shared code, and 45 platform authors cannot each get 
 wrong in their own way.
 
 The practical payoff is that `resolve`, `build_request`, `classify` and `parse` are
-pure functions. All 73 tests run with no network, no proxies and no fixtures beyond
+pure functions. All 106 tests run with no network, no proxies and no fixtures beyond
 recorded bytes.
 
 ## Layers
@@ -101,6 +101,7 @@ promoted by accident.
 | `app/Fetch/` | No |
 | `app/Egress/` | No — reads per-platform config by key |
 | `app/Admission/` | No — resolves state by slug |
+| `app/Ports/` | No — Protocols are platform-agnostic |
 | `app/Core/RawStore/` | No — keys are opaque strings |
 | `app/Platforms/<Name>/` | **Yes. Only here.** |
 | `config/platforms.py` | Names them, but holds no logic |
@@ -118,6 +119,9 @@ promoted by accident.
 |---|---|---|
 | `app/Domain/entities.py` | `AccountRef`, `FetchRequest`, `FetchResult`, `AccountSnapshot` — the universal shapes | `BUILT` |
 | `app/Domain/enums.py` | `Platform`, `FetchOutcome`, and the retry / eject sets | `BUILT` |
+| `app/Ports/` | Every Protocol in the system, handed over as one object | `BUILT` |
+| `app/Domain/routing.py` | Outcome → destination, with reason codes | `BUILT` |
+| `app/Domain/field.py` | Per-field state / precision / provenance / comparability | `BUILT` |
 | `app/Admission/PlatformPolicy.py` | The admission gate — per-platform enable/disable | `BUILT` |
 | `app/Platforms/base.py` | The adapter contract | `BUILT` |
 | `app/Platforms/registry.py` | Lazy adapter lookup, plus URL-pattern dispatch | `BUILT` |
@@ -138,11 +142,15 @@ why adding the thousandth extractor does not ripple through the pipeline.
 `AccountSnapshot` carries `parser_version` and `captured_at` on every row, so a record
 can always be traced back to the code that produced it and the bytes it came from.
 
-> **Gap.** The deck's system carries four qualifiers per *field* — state, precision,
-> provenance, comparability — so a client can tell an exact count from a rounded one,
-> and an Instagram view from a YouTube view. This codebase carries provenance at the
-> record level only. The per-field model is better and should be adopted; it is the
-> difference between a product and a spreadsheet. `DESIGNED`.
+**Per-field qualifiers** now exist in `app/Domain/field.py` — state, precision,
+provenance, comparability — adopted from `echooo_scraper_pipeline`. Without them,
+*we measured zero*, *the platform does not publish this* and *we tried and failed*
+all collapse into `None`, and every downstream average is quietly wrong.
+
+> **Half done.** The `Field` type is built and tested. It is **not yet threaded
+> through `AccountSnapshot`**, whose counters are still bare ints. Doing that is
+> the remaining work, and it has to land before the storage layer — retrofitting
+> qualifiers onto stored records is the expensive version. `DESIGNED`.
 
 ## Extending
 

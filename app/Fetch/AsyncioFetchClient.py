@@ -11,6 +11,7 @@ matter here are invisible to it — Instagram throttles with a 200.
 """
 
 import asyncio
+import os
 import time
 from collections.abc import Sequence
 
@@ -49,6 +50,10 @@ class AsyncioFetchClient(FetchClient):
         # Checking any later would mean the check itself costs money.
         decision = get_policy().admit(platform, CAPTURE)
         if not decision.admitted:
+            return [self._refused(platform, ident, decision) for ident in identifiers]
+
+        if self._offline():
+            logger.warning("ECHOOO_OFFLINE is set — refusing %d live request(s)", len(identifiers))
             return [self._refused(platform, ident, decision) for ident in identifiers]
 
         adapter = get_adapter(platform)
@@ -124,6 +129,16 @@ class AsyncioFetchClient(FetchClient):
         self._sessions.release(session, result.outcome)
         await self._egress.release(platform, lease, result.outcome, result.bytes_in)
         return result
+
+    @staticmethod
+    def _offline() -> bool:
+        """Hard refusal to open a connection, independent of any test fixture.
+
+        The suite is offline because nothing calls out. This makes it so nothing
+        *can* — the difference between "the tests passed" and "the tests could
+        not have cheated". CI sets ECHOOO_OFFLINE=1.
+        """
+        return os.getenv("ECHOOO_OFFLINE", "").strip().lower() in ("1", "true", "yes")
 
     def _refused(self, platform: str, identifier: str, decision: AdmissionDecision) -> FetchResult:
         """A refusal that spends nothing and blames nothing.

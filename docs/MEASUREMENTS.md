@@ -92,7 +92,7 @@ against Instagram, and it is the number that argues for the address pool.
 
 | Command | Result |
 |---|---|
-| `pytest tests/ -q` | **73 passed** in 0.86 s, no network |
+| `pytest tests/ -q` | **106 passed** in 0.81 s, no network |
 | `ruff format --check` | 44 files already formatted |
 | `ruff check` | All checks passed |
 | `python -m compileall app config scripts` | Clean |
@@ -106,11 +106,11 @@ Three different numbers are all correct, and quoting the wrong one starts an arg
 
 | Number | What it counts |
 |---:|---|
-| **48** | `def test_` functions across 2 files |
-| **73** | tests *collected and run* — 4 `@pytest.mark.parametrize` decorators expand those 48 |
+| **73** | `def test_` functions across 3 files |
+| **106** | tests *collected and run* — `@pytest.mark.parametrize` decorators expand those 73 |
 | 51 | **stale.** The count before the admission gate landed |
 
-**Quote 73.** It is what CI runs and what a failure count is measured against.
+**Quote 106.** It is what CI runs and what a failure count is measured against.
 
 > **Correction — 31 August 2026.** This table said `51 passed` while `README.md` said 73
 > and a `def test_` count gave 48. Three numbers, no way to reconcile them from the
@@ -138,7 +138,7 @@ because nobody here has checked them.
 | ~60 KB over the wire | `MEASURED` | See reconciliation below |
 | 180 requests/hr/address | configured | A setting, not an observation |
 | ~30 accounts/hr/address | `DERIVED` | 180 ÷ 6 |
-| 97 tests, 24.9 s | `MEASURED` | Corrects an earlier claim of 84 |
+| 97 tests, 24.9 s <!-- not-ours --> | `MEASURED` | Corrects an earlier claim of 84 |
 | mypy: 23 errors in 10 of 40 files | `MEASURED` | Non-blocking in their CI |
 | 45 platforms researched, 12–15 sustainable | research | ~3 adapters break per week at 20 |
 
